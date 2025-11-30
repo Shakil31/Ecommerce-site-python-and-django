@@ -1,0 +1,53 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block content %}
+<div class="header">
+    <h1 class="page-title">Products</h1>
+    <a href="{% url 'admin_product_add' %}" class="btn">Add Product</a>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Title</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td>
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.title }}"
+                        style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+                    {% else %}
+                    <div style="width: 40px; height: 40px; background: #e2e8f0; border-radius: 4px;"></div>
+                    {% endif %}
+                </td>
+                <td>{{ product.title }}</td>
+                <td>${{ product.price }}</td>
+                <td>{{ product.stock }}</td>
+                <td>
+                    <a href="{% url 'admin_product_edit' product.pk %}"
+                        style="color: #2563eb; text-decoration: none; margin-right: 1rem;">Edit</a>
+                    <form action="{% url 'admin_product_delete' product.pk %}" method="POST" style="display: inline;"
+                        onsubmit="return confirm('Are you sure?');">
+                        {% csrf_token %}
+                        <button type="submit"
+                            style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 0;">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: #64748b;">No products found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

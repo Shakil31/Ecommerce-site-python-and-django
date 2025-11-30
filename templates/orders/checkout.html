@@ -1,0 +1,360 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - LuxeShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .page-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 3rem;
+        font-weight: 900;
+        margin-bottom: 1rem;
+        background: var(--primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .checkout-layout {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 3rem;
+        align-items: start;
+    }
+
+    .checkout-form-container {
+        background: var(--bg-card);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        padding: 2.5rem;
+        border-radius: var(--radius-lg);
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--glass-border);
+        padding-bottom: 0.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        background: var(--bg-secondary);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-solid);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+
+    .order-summary {
+        background: var(--bg-card);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        padding: 2rem;
+        border-radius: var(--radius-lg);
+        position: sticky;
+        top: 100px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        color: var(--text-secondary);
+    }
+
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--glass-border);
+        font-weight: 800;
+        font-size: 1.5rem;
+        color: var(--text-primary);
+    }
+
+    .place-order-btn {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.1rem;
+        margin-top: 2rem;
+    }
+
+    .coupon-section {
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--glass-border);
+    }
+
+    .coupon-input-group {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .apply-btn {
+        padding: 0.75rem 1.5rem;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 968px) {
+        .checkout-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Checkout</h1>
+</div>
+
+<div class="checkout-layout">
+    <!-- Shipping & Payment Form -->
+    <div class="checkout-form-container">
+        <form id="checkout-form">
+            <h2 class="section-title">Shipping Information</h2>
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" name="full_name" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Address</label>
+                <textarea class="form-control" name="address" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">City</label>
+                <input type="text" class="form-control" name="city" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Postal Code</label>
+                <input type="text" class="form-control" name="postal_code" required>
+            </div>
+
+            <h2 class="section-title" style="margin-top: 2rem;">Payment Method</h2>
+            <div class="form-group">
+                <label class="form-label">Select Payment Method</label>
+                <select class="form-control" name="payment_method">
+                    <option value="COD">Cash on Delivery</option>
+                    <option value="ONLINE">Online Payment (Stripe)</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="order-summary">
+        <h2 class="section-title">Order Summary</h2>
+        <div id="order-items-container">
+            <!-- Items will be loaded here via JS -->
+            <p>Loading items...</p>
+        </div>
+
+        <div class="coupon-section">
+            <div class="coupon-input-group">
+                <input type="text" class="form-control" id="coupon-code" placeholder="Coupon Code">
+                <button type="button" class="btn apply-btn" id="apply-coupon">Apply</button>
+            </div>
+            <p id="coupon-message" style="margin-top: 0.5rem; font-size: 0.9rem;"></p>
+        </div>
+
+        <div class="summary-total">
+            <span>Total</span>
+            <span id="total-amount">$0.00</span>
+        </div>
+
+        <button type="button" class="btn place-order-btn" id="place-order-btn">Place Order</button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        let cartItems = [];
+        let totalAmount = 0;
+        let appliedCoupon = null;
+
+        // Fetch Cart Items
+        fetch('/api/cart/')
+            .then(res => res.json())
+            .then(data => {
+                const container = document.getElementById('order-items-container');
+                container.innerHTML = '';
+
+                // Handle different response structures (list vs object)
+                const items = Array.isArray(data) ? data : (data.items || []);
+
+                if (items.length === 0) {
+                    container.innerHTML = '<p>Your cart is empty.</p>';
+                    document.getElementById('place-order-btn').disabled = true;
+                    return;
+                }
+
+                cartItems = items;
+                totalAmount = 0;
+
+                items.forEach(item => {
+                    // Normalize item data
+                    let title, price;
+
+                    if (item.product_detail) {
+                        // Authenticated user structure
+                        title = item.product_detail.title;
+                        price = parseFloat(item.product_detail.price);
+                    } else {
+                        // Guest user structure
+                        title = item.title;
+                        price = parseFloat(item.price);
+                    }
+
+                    // Calculate item total
+                    const itemTotal = price * item.quantity;
+                    totalAmount += itemTotal;
+
+                    const div = document.createElement('div');
+                    div.className = 'summary-row';
+                    div.innerHTML = `
+                    <span>${title} x ${item.quantity}</span>
+                    <span>$${itemTotal.toFixed(2)}</span>
+                `;
+                    container.appendChild(div);
+                });
+
+                updateTotal();
+            });
+
+        function updateTotal() {
+            let finalTotal = totalAmount;
+            if (appliedCoupon) {
+                if (appliedCoupon.discount_percentage) {
+                    finalTotal -= (finalTotal * appliedCoupon.discount_percentage / 100);
+                } else if (appliedCoupon.discount_amount) {
+                    finalTotal -= appliedCoupon.discount_amount;
+                }
+            }
+            document.getElementById('total-amount').textContent = '$' + Math.max(0, finalTotal).toFixed(2);
+        }
+
+        // Apply Coupon
+        document.getElementById('apply-coupon').addEventListener('click', function () {
+            const code = document.getElementById('coupon-code').value;
+            if (!code) return;
+
+            fetch('/api/orders/validate-coupon/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ code: code })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    const msg = document.getElementById('coupon-message');
+                    if (data.valid) {
+                        appliedCoupon = data;
+                        msg.textContent = 'Coupon applied successfully!';
+                        msg.style.color = 'var(--success)';
+                        updateTotal();
+                    } else {
+                        appliedCoupon = null;
+                        msg.textContent = data.detail || 'Invalid coupon';
+                        msg.style.color = 'var(--danger)';
+                        updateTotal();
+                    }
+                });
+        });
+
+        // Place Order
+        document.getElementById('place-order-btn').addEventListener('click', function () {
+            const form = document.getElementById('checkout-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const formData = new FormData(form);
+            const orderData = {
+                shipping_address: JSON.stringify({
+                    full_name: formData.get('full_name'),
+                    address: formData.get('address'),
+                    city: formData.get('city'),
+                    postal_code: formData.get('postal_code')
+                }),
+                payment_method: formData.get('payment_method'),
+                items: cartItems.map(item => ({
+                    product: item.product || item.product_id,
+                    quantity: item.quantity
+                })),
+                coupon_code: appliedCoupon ? document.getElementById('coupon-code').value : null
+            };
+
+            fetch('/api/orders/create/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(orderData)
+            })
+                .then(res => {
+                    if (res.ok) {
+                        return res.json();
+                    }
+                    throw new Error('Order creation failed');
+                })
+                .then(data => {
+                    alert('Order placed successfully! ID: ' + data.id);
+                    window.location.href = '/orders/'; // Redirect to order history
+                })
+                .catch(err => {
+                    alert('Failed to place order. Please try again.');
+                    console.error(err);
+                });
+        });
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    });
+</script>
+{% endblock %}

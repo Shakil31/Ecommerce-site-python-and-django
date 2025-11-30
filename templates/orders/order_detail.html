@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}Order #{{ order.id }} - LuxeShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .page-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 3rem;
+        font-weight: 900;
+        margin-bottom: 1rem;
+        background: var(--primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .order-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        background: var(--bg-card);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        padding: 2.5rem;
+    }
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--glass-border);
+    }
+
+    .order-status {
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius-full);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+    }
+
+    .status-pending {
+        background: rgba(251, 191, 36, 0.2);
+        color: #fbbf24;
+        border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .status-processing {
+        background: rgba(59, 130, 246, 0.2);
+        color: #3b82f6;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .status-shipped {
+        background: rgba(168, 85, 247, 0.2);
+        color: #a855f7;
+        border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+
+    .status-delivered {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .order-section {
+        margin-bottom: 2.5rem;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: var(--text-primary);
+    }
+
+    .items-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .items-table th,
+    .items-table td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid var(--glass-border);
+    }
+
+    .items-table th {
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .items-table td {
+        color: var(--text-primary);
+    }
+
+    .order-summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        color: var(--text-secondary);
+    }
+
+    .order-total-row {
+        display: flex;
+        justify-content: space-between;
+        padding-top: 1rem;
+        margin-top: 1rem;
+        border-top: 1px solid var(--glass-border);
+        font-weight: 800;
+        font-size: 1.25rem;
+        color: var(--text-primary);
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 2rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .back-link:hover {
+        color: var(--primary);
+    }
+</style>
+{% endblock %}
+
+<tr>
+    <th>Product</th>
+    <th>Quantity</th>
+    <th>Price</th>
+    <th>Total</th>
+</tr>
+</thead>
+<tbody>
+    {% for item in order.items.all %}
+    <tr>
+        <td>{{ item.product.title }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>${{ item.price }}</td>
+        <td>${{ item.get_total_price }}</td>
+    </tr>
+    {% endfor %}
+</tbody>
+</table>
+</div>
+
+<div class="order-section">
+    <h3 class="section-title">Shipping & Payment</h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Shipping Address</p>
+            <p style="white-space: pre-line;">{{ order.shipping_address }}</p>
+        </div>
+        <div>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Payment Method</p>
+            <p>{{ order.get_payment_method_display }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="order-section">
+    <h3 class="section-title">Summary</h3>
+    <div style="max-width: 300px; margin-left: auto;">
+        <div class="order-total-row">
+            <span>Total</span>
+            <span>${{ order.total_amount }}</span>
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'order_list' %}" class="back-link">← Back to Orders</a>
+</div>
+{% endblock %}

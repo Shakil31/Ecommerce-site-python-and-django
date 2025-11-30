@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - LuxeShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-container {
+        max-width: 500px;
+        margin: 3rem auto;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .auth-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 3rem;
+        font-weight: 900;
+        margin-bottom: 0.75rem;
+        background: var(--primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .auth-subtitle {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+    }
+
+    .auth-form {
+        background: var(--bg-card);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        padding: 3rem;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .form-group {
+        margin-bottom: 1.75rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 1rem;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 1rem 1.25rem;
+        border: 2px solid var(--glass-border);
+        border-radius: var(--radius-md);
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--primary-solid);
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+        background: var(--bg-primary);
+    }
+
+    .form-input::placeholder {
+        color: var(--text-muted);
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 1.25rem;
+        font-size: 1.1rem;
+        margin-top: 0.5rem;
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 2rem;
+        color: var(--text-secondary);
+        font-size: 1rem;
+    }
+
+    .auth-link {
+        color: var(--primary-solid);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .auth-link:hover {
+        text-decoration: underline;
+        color: var(--primary-dark);
+    }
+
+    @media (max-width: 768px) {
+        .auth-container {
+            margin: 2rem 1rem;
+        }
+
+        .auth-form {
+            padding: 2rem;
+        }
+
+        .auth-title {
+            font-size: 2.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-header">
+        <h1 class="auth-title">Join LuxeShop</h1>
+        <p class="auth-subtitle">Create your account and start shopping</p>
+    </div>
+
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="email" class="form-label">Email Address</label>
+            <input type="email" id="email" name="email" required class="form-input" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" id="password" name="password" required class="form-input"
+                placeholder="Create a strong password">
+        </div>
+        <div class="form-group">
+            <label for="re_password" class="form-label">Confirm Password</label>
+            <input type="password" id="re_password" name="re_password" required class="form-input"
+                placeholder="Re-enter your password">
+        </div>
+        <button type="submit" class="btn submit-btn">Create Account</button>
+    </form>
+
+    <p class="auth-footer">
+        Already have an account? <a href="{% url 'login' %}" class="auth-link">Sign in here</a>
+    </p>
+</div>
+{% endblock %}

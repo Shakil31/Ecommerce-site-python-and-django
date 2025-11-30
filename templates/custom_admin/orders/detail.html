@@ -1,0 +1,66 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block content %}
+<div class="header">
+    <h1 class="page-title">Order #{{ order.id }}</h1>
+    <a href="{% url 'admin_order_list' %}" style="color: #64748b; text-decoration: none;">Back to Orders</a>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+    <!-- Order Items -->
+    <div class="card">
+        <h3 style="margin-top: 0;">Items</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                <tr>
+                    <td>{{ item.product.title }}</td>
+                    <td>${{ item.price }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ item.price|floatformat:2 }}</td> <!-- Simplified total calc -->
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div style="margin-top: 1.5rem; text-align: right; font-size: 1.25rem; font-weight: 700;">
+            Total: ${{ order.total_amount }}
+        </div>
+    </div>
+
+    <!-- Order Info & Status -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div class="card">
+            <h3 style="margin-top: 0;">Customer Info</h3>
+            <p><strong>Email:</strong> {{ order.user.email }}</p>
+            <p><strong>Date:</strong> {{ order.created_at|date:"M d, Y H:i" }}</p>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top: 0;">Update Status</h3>
+            <form action="{% url 'update_order_status' order.pk %}" method="POST">
+                {% csrf_token %}
+                <div style="margin-bottom: 1rem;">
+                    <label for="status" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Status</label>
+                    <select name="status" id="status"
+                        style="width: 100%; padding: 0.5rem; border: 1px solid #e2e8f0; border-radius: 0.375rem;">
+                        {% for status_code, status_label in order.STATUS_CHOICES %}
+                        <option value="{{ status_code }}" {% if order.status==status_code %}selected{% endif %}>
+                            {{ status_label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Update Status</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
